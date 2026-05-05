@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global MedShare - Medical Student Hub</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0c9696">
+    <link rel="manifest" href="data:application/json,{}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ============================================ */
+        /* LIGHT THEME (Default) */
+        /* ============================================ */
+        :root {
+            --bg-primary: #0c9696;
+            --bg-secondary: #042f2f;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-color: #dddddd;
+            --tag-bg: #e0f7f7;
+            --tag-color: #0c9696;
+            --hover-bg: #f5f5f5;
+            --navbar-bg: rgba(255, 255, 255, 0.95);
+            --modal-bg: #ffffff;
+            --input-bg: #ffffff;
+            --chat-msg-bg: #ffffff;
+            --stats-bg: rgba(255, 255, 255, 0.9);
+            --upload-bg: rgba(255, 255, 255, 0.9);
+            --dropzone-bg: rgba(12, 150, 150, 0.05);
+            --file-item-bg: #f8f9fa;
+            --shadow-color: rgba(0,0,0,0.1);
+        }
+
+        /* DARK THEME */
+        [data-theme="dark"] {
+            --bg-primary: #0a3d3d;
+            --bg-secondary: #021a1a;
+            --card-bg: #1a1a2e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #888888;
+            --border-color: #333355;
+            --tag-bg: #16213e;
+            --tag-color: #4ecdc4;
+            --hover-bg: #2a2a4a;
+            --navbar-bg: rgba(26, 26, 46, 0.95);
+            --modal-bg: #1a1a2e;
+            --input-bg: #2a2a4a;
+            --chat-msg-bg: #2a2a4a;
+            --stats-bg: rgba(26, 26, 46, 0.9);
+            --upload-bg: rgba(26, 26, 46, 0.9);
+            --dropzone-bg: rgba(78, 205, 196, 0.05);
+            --file-item-bg: #2a2a4a;
+            --shadow-color: rgba(0,0,0,0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            transition: background 0.5s;
+            color: var(--text-primary);
+        }
+
+        .navbar {
+            background: var(--navbar-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px var(--shadow-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: #0c9696;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: 2px solid #0c9696;
+            background: transparent;
+            color: #0c9696;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #0c9696;
+            color: white;
+        }
+
+        .theme-toggle {
+            padding: 10px;
+            border: 2px solid #0c9696;
+            background: transparent;
+            color: #0c9696;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: #0c9696;
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--stats-bg);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin: 20px 0;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            font-weight: 600;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px var(--shadow-color);
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-icon { font-size: 2em; margin-bottom: 10px; }
+        .card-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85em;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .tag {
+            background: var(--tag-bg);
+            color: var(--tag-color);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+        .card:hover .delete-btn { opacity: 1; }
+
+        /* Rating Stars */
+        .rating {
+            display: flex;
+            gap: 5px;
+            margin: 8px 0;
+            align-items: center;
+        }
+        .star {
+            color: #ddd;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .star.active { color: #f1c40f; }
+        .star:hover { color: #f39c12; }
+        .rating-count { font-size: 0.85em; color: var(--text-muted); margin-left: 8px; }
+
+        /* Download Counter */
+        .download-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-muted);
+            font-size: 0.85em;
+            margin: 5px 0;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            background: var(--upload-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px auto;
+            max-width: 700px;
+        }
+        .drop-zone {
+            border: 3px dashed #0c9696;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s;
+            background: var(--dropzone-bg);
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+        .drop-zone.dragover {
+            border-color: #0a7a7a;
+            background: rgba(12, 150, 150, 0.2);
+            transform: scale(1.02);
+        }
+        .drop-zone-icon { font-size: 4em; margin-bottom: 15px; }
+        .drop-zone-text {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #0c9696;
+            margin-bottom: 10px;
+        }
+
+        .upload-btn {
+            padding: 15px 40px;
+            background: #0c9696;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+        .upload-btn:hover { background: #0a7a7a; }
+        .upload-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Chat */
+        .chat-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 5px 30px var(--shadow-color);
+        }
+        .chat-header {
+            background: #0c9696;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 700;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--hover-bg);
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0c9696;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .message-content {
+            background: var(--chat-msg-bg);
+            padding: 12px 16px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+        .chat-input-area {
+            padding: 15px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+        .send-btn {
+            padding: 12px 25px;
+            background: #0c9696;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1em;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--modal-bg);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: var(--text-primary);
+        }
+        .modal-close {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Profile Section */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0c9696;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            overflow: hidden;
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9em;
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5em;
+            padding: 5px;
+        }
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.6em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        .notification-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1500;
+        }
+        .notification-dropdown.active { display: block; }
+        .notification-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .notification-item:hover { background: var(--hover-bg); }
+        .notification-item.unread {
+            border-left: 3px solid #0c9696;
+            background: var(--dropzone-bg);
+        }
+
+        /* Search */
+        .search-bar {
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 1em;
+            width: 100%;
+            max-width: 400px;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+            color: white;
+        }
+        .toast.success { background: #27ae60; }
+        .toast.error { background: #e74c3c; }
+        .toast.info { background: #0c9696; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: var(--file-item-bg);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        /* Install App Banner */
+        .install-banner {
+            background: #0c9696;
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            cursor: pointer;
+            display: none;
+            position: sticky;
+            bottom: 0;
+            z-index: 999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .navbar { padding: 10px 15px; }
+            .nav-btn { padding: 8px 15px; font-size: 0.8em; }
+            .upload-area { padding: 20px; }
+            .drop-zone { padding: 30px 20px; }
+            .notification-dropdown { width: 280px; right: -50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo" onclick="switchTab('resources')">&#9764; MedShare</div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchTab('resources')">Resources</button>
+            <button class="nav-btn" onclick="switchTab('upload')">Upload</button>
+            <button class="nav-btn" onclick="switchTab('chat')">Chat</button>
+            
+            <!-- Notification Bell -->
+            <div class="notification-bell" onclick="toggleNotifications()">
+                &#128276;
+                <span class="notification-badge" id="notifBadge" style="display:none;">0</span>
+                <div class="notification-dropdown" id="notifDropdown"></div>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">&#9789;</button>
+            
+            <!-- Profile -->
+            <div class="profile-section" onclick="openProfile()">
+                <div class="profile-avatar" id="profileAvatarSmall"></div>
+                <span class="profile-name" id="profileNameSmall"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner" onclick="installApp()">
+        &#128241; Install MedShare as an app for quick access!
+    </div>
+
+    <div class="container">
+        <!-- Resources Tab -->
+        <div id="resources" class="tab-content active">
+            <div class="stats-bar">
+                <span>Resources: <b id="totalResources">0</b></span>
+                <span>Students: <b id="totalStudents">0</b></span>
+                <span>Downloads: <b id="totalDownloads">0</b></span>
+                <input type="text" class="search-bar" placeholder="Search resources..." onkeyup="searchResources()" id="searchInput">
+            </div>
+            <div class="grid" id="resourcesGrid"></div>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="upload" class="tab-content">
+            <div class="upload-area">
+                <h2>&#128206; Share Medical Resources</h2>
+                <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="drop-zone-icon">&#128229;</div>
+                    <div class="drop-zone-text">Drag & Drop Files Here</div>
+                    <p style="color: var(--text-secondary);">or click to browse</p>
+                    <input type="file" id="fileInput" multiple style="display: none;" onchange="handleFileSelect(event)" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.mp4,.zip,.txt">
+                </div>
+                <div id="fileList"></div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="uploadCategory">
+                        <option value="textbook">Textbook</option>
+                        <option value="notes">Notes</option>
+                        <option value="images">Images/Diagrams</option>
+                        <option value="video">Video Lecture</option>
+                        <option value="research">Research Paper</option>
+                        <option value="quiz">Quiz/Flashcards</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="uploadSubject">
+                        <option value="anatomy">Anatomy</option>
+                        <option value="physiology">Physiology</option>
+                        <option value="pathology">Pathology</option>
+                        <option value="pharmacology">Pharmacology</option>
+                        <option value="surgery">Surgery</option>
+                        <option value="pediatrics">Pediatrics</option>
+                        <option value="cardiology">Cardiology</option>
+                        <option value="neurology">Neurology</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="uploadDesc" placeholder="Brief description..."></textarea>
+                </div>
+                <button class="upload-btn" id="submitBtn" onclick="uploadResource()" disabled>Share Resource</button>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chat" class="tab-content">
+            <div class="chat-container">
+                <div class="chat-header">Global Medical Student Chat</div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource Modal -->
+    <div class="modal" id="resourceModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeProfileModal()">&times;</span>
+            <div id="profileContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // STORAGE KEYS
+        // ============================================
+        var SK = {
+            resources: 'medshare_resources_v2',
+            chat: 'medshare_chat_v2',
+            profile: 'medshare_profile_v2',
+            theme: 'medshare_theme',
+            notifications: 'medshare_notifications_v2',
+            totalDownloads: 'medshare_total_downloads'
+        };
+
+        // ============================================
+        // DEFAULT DATA
+        // ============================================
+        var defaultProfile = {
+            name: '',
+            country: '',
+            university: '',
+            year: '',
+            specialty: '',
+            bio: '',
+            avatar: '',
+            joinDate: new Date().toISOString().split('T')[0]
+        };
+
+        var defaultResources = [
+            { id: 1, title: "Gray's Anatomy - Complete PDF", category: "textbook", subject: "anatomy", desc: "41st edition", author: "Dr. Sarah Chen", country: "Singapore", date: "2026-05-01", icon: "&#128214;", rating: 4.5, ratingCount: 128, downloads: 1547 },
+            { id: 2, title: "ECG Interpretation Guide", category: "notes", subject: "cardiology", desc: "Complete ECG guide", author: "Mohammed Al-Rashid", country: "UAE", date: "2026-05-02", icon: "&#128196;", rating: 4.8, ratingCount: 89, downloads: 892 },
+            { id: 3, title: "Brain MRI Atlas", category: "images", subject: "neurology", desc: "Labeled brain MRI", author: "Elena Rodriguez", country: "Spain", date: "2026-05-03", icon: "&#127912;", rating: 4.2, ratingCount: 56, downloads: 654 },
+            { id: 4, title: "Pharmacology Flash Cards", category: "quiz", subject: "pharmacology", desc: "200+ flash cards", author: "Akira Tanaka", country: "Japan", date: "2026-05-03", icon: "&#127922;", rating: 4.7, ratingCount: 201, downloads: 2103 },
+            { id: 5, title: "Surgical Techniques Manual", category: "textbook", subject: "surgery", desc: "Basic techniques", author: "James Wilson", country: "UK", date: "2026-05-04", icon: "&#128214;", rating: 4.0, ratingCount: 34, downloads: 321 },
+            { id: 6, title: "Pediatric Growth Charts", category: "notes", subject: "pediatrics", desc: "WHO charts", author: "Fatima Diop", country: "Senegal", date: "2026-05-04", icon: "&#128196;", rating: 4.9, ratingCount: 67, downloads: 756 },
+            { id: 7, title: "Heart Anatomy 3D Images", category: "images", subject: "anatomy", desc: "3D heart images", author: "Carlos Mendez", country: "Brazil", date: "2026-05-05", icon: "&#127912;", rating: 4.3, ratingCount: 45, downloads: 489 },
+            { id: 8, title: "Pathology Case Studies", category: "research", subject: "pathology", desc: "50 case studies", author: "Anna Kowalski", country: "Poland", date: "2026-05-05", icon: "&#128270;", rating: 4.6, ratingCount: 78, downloads: 934 }
+        ];
+
+        var defaultChat = [
+            { name: "Dr. Sarah Chen", country: "SG", text: "Anyone have good resources for neuroanatomy?", time: "10:30 AM" },
+            { name: "Mohammed R.", country: "AE", text: "Check the Brain MRI Atlas!", time: "10:32 AM" },
+            { name: "Elena R.", country: "ES", text: "I just uploaded brain sections yesterday", time: "10:33 AM" }
+        ];
+
+        var defaultNotifications = [
+            { id: 1, text: "Welcome to Global MedShare! Complete your profile.", time: new Date().toISOString(), read: false, type: "system" },
+            { id: 2, text: "New resource uploaded: Pathology Case Studies", time: new Date().toISOString(), read: false, type: "upload" },
+            { id: 3, text: "Your resource reached 100 downloads!", time: new Date().toISOString(), read: true, type: "milestone" }
+        ];
+
+        // ============================================
+        // LOAD/SAVE FUNCTIONS
+        // ============================================
+        function loadData(key, defaultData) {
+            var saved = localStorage.getItem(key);
+            return saved ? JSON.parse(saved) : defaultData;
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        var resources = loadData(SK.resources, defaultResources);
+        var chatMessages = loadData(SK.chat, defaultChat);
+        var profile = loadData(SK.profile, defaultProfile);
+        var notifications = loadData(SK.notifications, defaultNotifications);
+        var totalDownloads = parseInt(localStorage.getItem(SK.totalDownloads) || '0');
+        var currentTheme = localStorage.getItem(SK.theme) || 'light';
+        var pendingFiles = [];
+
+        // ============================================
+        // THEME TOGGLE
+        // ============================================
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeBtn').innerHTML = theme === 'dark' ? '&#9788;' : '&#9789;';
+            localStorage.setItem(SK.theme, theme);
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(currentTheme);
+        }
+
+        applyTheme(currentTheme);
+
+        // ============================================
+        // PROFILE SYSTEM
+        // ============================================
+        function openProfile() {
+            var modal = document.getElementById('profileModal');
+            var content = document.getElementById('profileContent');
+            
+            content.innerHTML = '<h2>Your Profile</h2>' +
+                '<div style="text-align:center;margin:20px 0;">' +
+                '<div style="width:100px;height:100px;border-radius:50%;background:#0c9696;color:white;display:flex;align-items:center;justify-content:center;font-size:3em;margin:0 auto;overflow:hidden;cursor:pointer;" onclick="document.getElementById(\'avatarInput\').click()" id="profileAvatarLarge">' +
+                (profile.avatar ? '<img src="' + profile.avatar + '" style="width:100%;height:100%;object-fit:cover;">' : (profile.name ? profile.name.charAt(0).toUpperCase() : '?')) +
+                '</div>' +
+                '<input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">' +
+                '<p style="color:var(--text-muted);font-size:0.85em;margin-top:8px;">Click to change photo</p>' +
+                '</div>' +
+                '<div class="form-group"><label>Full Name</label><input type="text" id="profileName" value="' + (profile.name || '') + '" placeholder="Dr. John Doe"></div>' +
+                '<div class="form-group"><label>Country</label><input type="text" id="profileCountry" value="' + (profile.country || '') + '" placeholder="e.g., Tanzania"></div>' +
+                '<div class="form-group"><label>University/Hospital</label><input type="text" id="profileUni" value="' + (profile.university || '') + '" placeholder="e.g., Muhimbili University"></div>' +
+                '<div class="form-group"><label>Year of Study</label><select id="profileYear"><option value="">Select...</option>' +
+                ['1st Year','2nd Year','3rd Year','4th Year','5th Year','6th Year','Intern','Resident','Specialist','Other'].map(function(y) {
+                    return '<option value="' + y + '"' + (profile.year === y ? ' selected' : '') + '>' + y + '</option>';
+                }).join('') +
+                '</select></div>' +
+                '<div class="form-group"><label>Specialty Interest</label><input type="text" id="profileSpecialty" value="' + (profile.specialty || '') + '" placeholder="e.g., Cardiology"></div>' +
+                '<div class="form-group"><label>Bio</label><textarea id="profileBio" placeholder="Tell us about yourself...">' + (profile.bio || '') + '</textarea></div>' +
+                '<button class="upload-btn" onclick="saveProfile()">Save Profile</button>';
+            
+            modal.classList.add('active');
+        }
+
+        function handleAvatarUpload(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            
+            var reader = new FileReader();
+            reader.onload = function(event) {
+                profile.avatar = event.target.result;
+                var largeAvatar = document.getElementById('profileAvatarLarge');
+                largeAvatar.innerHTML = '<img src="' + profile.avatar + '" style="width:100%;height:100%;object-fit:cover;">';
+                updateProfileUI();
+                showToast('Profile photo updated!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveProfile() {
+            profile.name = document.getElementById('profileName').value.trim();
+            profile.country = document.getElementById('profileCountry').value.trim();
+            profile.university = document.getElementById('profileUni').value.trim();
+            profile.year = document.getElementById('profileYear').value;
+            profile.specialty = document.getElementById('profileSpecialty').value.trim();
+            profile.bio = document.getElementById('profileBio').value.trim();
+            
+            saveData(SK.profile, profile);
+            updateProfileUI();
+            closeProfileModal();
+            showToast('Profile saved!', 'success');
+            addNotification('Profile updated successfully!', 'system');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+
+        function updateProfileUI() {
+            var avatar = document.getElementById('profileAvatarSmall');
+            var nameEl = document.getElementById('profileNameSmall');
+            
+            if (profile.avatar) {
+                avatar.innerHTML = '<img src="' + profile.avatar + '" style="width:100%;height:100%;object-fit:cover;">';
+            } else if (profile.name) {
+                avatar.textContent = profile.name.charAt(0).toUpperCase();
+            } else {
+                avatar.textContent = '?';
+            }
+            
+            nameEl.textContent = profile.name || 'Set Profile';
+        }
+
+        // ============================================
+        // NOTIFICATION SYSTEM
+        // ============================================
+        function addNotification(text, type) {
+            notifications.unshift({
+                id: Date.now(),
+                text: text,
+                time: new Date().toISOString(),
+                read: false,
+                type: type || 'info'
+            });
+            
+            // Keep max 50 notifications
+            if (notifications.length > 50) notifications = notifications.slice(0, 50);
+            
+            saveData(SK.notifications, notifications);
+            updateNotificationBadge();
+            
+            // Show toast for new notifications
+            if (type !== 'system') {
+                showToast(text, 'info');
+            }
+        }
+
+        function updateNotificationBadge() {
+            var unread = notifications.filter(function(n) { return !n.read; });
+            var badge = document.getElementById('notifBadge');
+            
+            if (unread.length > 0) {
+                badge.style.display = 'flex';
+                badge.textContent = unread.length > 99 ? '99+' : unread.length;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function toggleNotifications() {
+            var dropdown = document.getElementById('notifDropdown');
+            dropdown.classList.toggle('active');
+            
+            if (dropdown.classList.contains('active')) {
+                renderNotifications();
+            }
+        }
+
+        function renderNotifications() {
+            var dropdown = document.getElementById('notifDropdown');
+            
+            if (notifications.length === 0) {
+                dropdown.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">No notifications</div>';
+                return;
+            }
+            
+            var html = '<div style="padding:10px 15px;font-weight:700;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;">' +
+                '<span>Notifications</span>' +
+                '<span style="color:#0c9696;cursor:pointer;font-size:0.85em;" onclick="markAllRead()">Mark all read</span>' +
+                '</div>';
+            
+            for (var i = 0; i < notifications.length; i++) {
+                var n = notifications[i];
+                var timeAgo = getTimeAgo(new Date(n.time));
+                html += '<div class="notification-item' + (n.read ? '' : ' unread') + '" onclick="markRead(' + n.id + ')">';
+                html += '<div style="font-size:0.9em;">' + n.text + '</div>';
+                html += '<div style="font-size:0.75em;color:var(--text-muted);margin-top:4px;">' + timeAgo + '</div>';
+                html += '</div>';
+            }
+            
+            dropdown.innerHTML = html;
+        }
+
+        function markRead(id) {
+            for (var i = 0; i < notifications.length; i++) {
+                if (notifications[i].id === id) {
+                    notifications[i].read = true;
+                    break;
+                }
+            }
+            saveData(SK.notifications, notifications);
+            updateNotificationBadge();
+            renderNotifications();
+        }
+
+        function markAllRead() {
+            for (var i = 0; i < notifications.length; i++) {
+                notifications[i].read = true;
+            }
+            saveData(SK.notifications, notifications);
+            updateNotificationBadge();
+            renderNotifications();
+        }
+
+        function getTimeAgo(date) {
+            var seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+            return Math.floor(seconds / 86400) + 'd ago';
+        }
+
+        // Close notifications on outside click
+        document.addEventListener('click', function(e) {
+            var bell = document.querySelector('.notification-bell');
+            var dropdown = document.getElementById('notifDropdown');
+            if (!bell.contains(e.target) && dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // ============================================
+        // RATING SYSTEM
+        // ============================================
+        function renderStars(rating, resourceId) {
+            var fullStars = Math.floor(rating);
+            var halfStar = rating % 1 >= 0.5;
+            var html = '<div class="rating" onclick="event.stopPropagation()">';
+            
+            for (var i = 1; i <= 5; i++) {
+                if (i <= fullStars) {
+                    html += '<span class="star active" onclick="rateResource(' + resourceId + ', ' + i + ')" title="' + i + ' stars">&#9733;</span>';
+                } else if (i === fullStars + 1 && halfStar) {
+                    html += '<span class="star active" onclick="rateResource(' + resourceId + ', ' + i + ')" title="' + i + ' stars">&#9733;</span>';
+                } else {
+                    html += '<span class="star" onclick="rateResource(' + resourceId + ', ' + i + ')" title="' + i + ' stars">&#9733;</span>';
+                }
+            }
+            
+            html += '<span class="rating-count">(' + (rating || 0).toFixed(1) + ')</span>';
+            html += '</div>';
+            return html;
+        }
+
+        function rateResource(id, newRating) {
+            var resource = resources.find(function(r) { return r.id === id; });
+            if (!resource) return;
+            
+            var userRated = localStorage.getItem('rated_' + id);
+            if (userRated) {
+                showToast('You already rated this resource!', 'info');
+                return;
+            }
+            
+            var oldTotal = resource.rating * resource.ratingCount;
+            resource.ratingCount++;
+            resource.rating = (oldTotal + newRating) / resource.ratingCount;
+            resource.rating = Math.round(resource.rating * 10) / 10;
+            
+            localStorage.setItem('rated_' + id, 'true');
+            saveData(SK.resources, resources);
+            renderResources();
+            showToast('Rated ' + newRating + ' stars!', 'success');
+        }
+
+        // ============================================
+        // DOWNLOAD COUNTER
+        // ============================================
+        function incrementDownload(id) {
+            var resource = resources.find(function(r) { return r.id === id; });
+            if (!resource) return;
+            
+            resource.downloads = (resource.downloads || 0) + 1;
+            totalDownloads++;
+            
+            localStorage.setItem(SK.totalDownloads, totalDownloads.toString());
+            saveData(SK.resources, resources);
+            
+            document.getElementById('totalDownloads').textContent = totalDownloads;
+            
+            if (resource.downloads % 100 === 0) {
+                addNotification('"' + resource.title + '" reached ' + resource.downloads + ' downloads!', 'milestone');
+            }
+        }
+
+        // ============================================
+        // UI RENDERING
+        // ============================================
+        function showToast(message, type) {
+            type = type || 'info';
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, 3000);
+        }
+
+        function switchTab(tabName) {
+            var tabs = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            var tabMap = { 'resources': 0, 'upload': 1, 'chat': 2 };
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'resources') renderResources();
+            if (tabName === 'chat') renderChat();
+        }
+
+        function renderResources(filter) {
+            var grid = document.getElementById('resourcesGrid');
+            var data = filter ? resources.filter(filter) : resources;
+            
+            document.getElementById('totalResources').textContent = data.length;
+            document.getElementById('totalStudents').textContent = '1,' + (247 + resources.length);
+            document.getElementById('totalDownloads').textContent = totalDownloads;
+            
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>No resources found</h3><p>Try searching or upload a resource!</p></div>';
+                return;
+            }
+
+            // Sort by downloads (popular first)
+            data.sort(function(a, b) { return (b.downloads || 0) - (a.downloads || 0); });
+            
+            var html = '';
+            for (var i = 0; i < data.length; i++) {
+                var r = data[i];
+                html += '<div class="card" onclick="viewResource(' + r.id + ')">';
+                if (profile.name === r.author) {
+                    html += '<button class="delete-btn" onclick="event.stopPropagation(); deleteResource(' + r.id + ')">&times;</button>';
+                }
+                html += '<div class="card-icon">' + (r.icon || '&#128206;') + '</div>';
+                html += '<div class="card-title">' + r.title + '</div>';
+                html += '<div class="card-desc">' + (r.desc || 'No description') + '</div>';
+                html += renderStars(r.rating || 0, r.id);
+                html += '<div class="download-info">&#128229; ' + (r.downloads || 0) + ' downloads</div>';
+                html += '<span class="tag">' + (r.subject || 'Other') + '</span>';
+                html += '<span class="tag">' + (r.category || 'Resource') + '</span>';
+                html += '<div class="card-meta">';
+                html += '<span>' + (r.author || 'Unknown') + ' | ' + (r.country || 'Global') + '</span>';
+                html += '<span>' + r.date + '</span>';
+                html += '</div>';
+                html += '</div>';
+            }
+            grid.innerHTML = html;
+        }
+
+        function renderChat() {
+            var chatDiv = document.getElementById('chatMessages');
+            var html = '';
+            for (var i = 0; i < chatMessages.length; i++) {
+                var m = chatMessages[i];
+                html += '<div class="message">';
+                html += '<div class="message-avatar">' + (m.avatar ? '<img src="' + m.avatar + '">' : m.country) + '</div>';
+                html += '<div class="message-content">';
+                html += '<div class="message-name">' + m.name + '</div>';
+                html += '<div class="message-text" style="color:var(--text-primary);">' + m.text + '</div>';
+                html += '<div class="message-time">' + m.time + '</div>';
+                html += '</div>';
+                html += '</div>';
+            }
+            chatDiv.innerHTML = html;
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        function viewResource(id) {
+            var r = resources.find(function(item) { return item.id === id; });
+            if (!r) return;
+
+            var modal = document.getElementById('resourceModal');
+            var content = document.getElementById('modalContent');
+            
+            content.innerHTML = '<h2>' + r.title + '</h2>' +
+                '<p style="margin:15px 0;">' + (r.desc || 'No description') + '</p>' +
+                renderStars(r.rating || 0, r.id) +
+                '<div class="download-info" style="margin:10px 0;">&#128229; <b>' + (r.downloads || 0) + '</b> downloads</div>' +
+                '<p><b>Category:</b> ' + (r.category || 'N/A') + '</p>' +
+                '<p><b>Subject:</b> ' + (r.subject || 'N/A') + '</p>' +
+                '<p><b>Shared by:</b> ' + (r.author || 'Unknown') + ' (' + (r.country || 'Global') + ')</p>' +
+                '<p><b>Date:</b> ' + r.date + '</p>' +
+                '<button class="upload-btn" onclick="downloadResource(' + r.id + ')">&#128229; Download / Access</button>';
+            
+            modal.classList.add('active');
+        }
+
+        function downloadResource(id) {
+            var r = resources.find(function(item) { return item.id === id; });
+            if (!r) return;
+            
+            incrementDownload(id);
+            
+            if (r.fileData) {
+                // Create download link for stored file
+                var link = document.createElement('a');
+                link.href = r.fileData;
+                link.download = r.fileName || r.title;
+                link.click();
+            } else if (r.link && r.link !== '#') {
+                window.open(r.link, '_blank');
+            } else {
+                showToast('No file available for download', 'error');
+                return;
+            }
+            
+            renderResources();
+            showToast('Download started! Total: ' + r.downloads, 'success');
+        }
+
+        function closeModal() {
+            document.getElementById('resourceModal').classList.remove('active');
+        }
+
+        function deleteResource(id) {
+            if (confirm('Delete this resource?')) {
+                resources = resources.filter(function(r) { return r.id !== id; });
+                saveData(SK.resources, resources);
+                renderResources();
+                showToast('Resource deleted', 'error');
+            }
+        }
+
+        function searchResources() {
+            var query = document.getElementById('searchInput').value.toLowerCase();
+            renderResources(function(r) {
+                return (r.title || '').toLowerCase().indexOf(query) > -1 ||
+                       (r.subject || '').toLowerCase().indexOf(query) > -1 ||
+                       (r.author || '').toLowerCase().indexOf(query) > -1 ||
+                       (r.desc || '').toLowerCase().indexOf(query) > -1;
+            });
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (!text) return;
+
+            chatMessages.push({
+                name: profile.name || 'Anonymous',
+                country: (profile.country || 'XX').substring(0, 2).toUpperCase(),
+                text: text,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                avatar: profile.avatar || ''
+            });
+
+            if (chatMessages.length > 100) chatMessages = chatMessages.slice(-100);
+            saveData(SK.chat, chatMessages);
+            input.value = '';
+            renderChat();
+        }
+
+        // ============================================
+        // FILE HANDLING (Drag & Drop)
+        // ============================================
+        var dropZone = document.getElementById('dropZone');
+        var submitBtn = document.getElementById('submitBtn');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function(eventName) {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+
+        ['dragenter', 'dragover'].forEach(function(eventName) {
+            dropZone.addEventListener(eventName, function() { dropZone.classList.add('dragover'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(function(eventName) {
+            dropZone.addEventListener(eventName, function() { dropZone.classList.remove('dragover'); }, false);
+        });
+
+        dropZone.addEventListener('drop', function(e) { handleFiles(e.dataTransfer.files); }, false);
+
+        function handleFileSelect(e) { handleFiles(e.target.files); }
+
+        function handleFiles(files) {
+            var maxSize = 5 * 1024 * 1024;
+            var addedCount = 0;
+            
+            for (var i = 0; i < files.length; i++) {
+                if (files[i].size > maxSize) {
+                    showToast('"' + files[i].name + '" is too large (>5MB)', 'error');
+                    continue;
+                }
+                var exists = pendingFiles.some(function(f) { return f.name === files[i].name && f.size === files[i].size; });
+                if (!exists) { pendingFiles.push(files[i]); addedCount++; }
+            }
+            
+            if (addedCount > 0) { showToast(addedCount + ' file(s) added!', 'success'); updateFileList(); }
+            updateSubmitBtn();
+        }
+
+        function updateFileList() {
+            var div = document.getElementById('fileList');
+            if (pendingFiles.length === 0) { div.innerHTML = ''; return; }
+            
+            var html = '<h4 style="margin-bottom:10px;">Files (' + pendingFiles.length + '):</h4>';
+            for (var i = 0; i < pendingFiles.length; i++) {
+                html += '<div class="file-item"><span>' + pendingFiles[i].name + '</span>' +
+                    '<span>' + (pendingFiles[i].size / 1048576).toFixed(2) + ' MB</span>' +
+                    '<button onclick="removeFile(' + i + ')" style="background:#e74c3c;color:white;border:none;border-radius:50%;width:25px;height:25px;cursor:pointer;">&times;</button></div>';
+            }
+            div.innerHTML = html;
+        }
+
+        function removeFile(index) { pendingFiles.splice(index, 1); updateFileList(); updateSubmitBtn(); }
+        function updateSubmitBtn() { submitBtn.disabled = pendingFiles.length === 0; }
+
+        function uploadResource() {
+            if (!profile.name) { showToast('Please complete your profile first!', 'error'); openProfile(); return; }
+            if (pendingFiles.length === 0) { showToast('Please add files first!', 'error'); return; }
+            
+            var category = document.getElementById('uploadCategory').value;
+            var subject = document.getElementById('uploadSubject').value;
+            var desc = document.getElementById('uploadDesc').value.trim();
+            var icons = { textbook: '&#128214;', notes: '&#128196;', images: '&#127912;', video: '&#127910;', research: '&#128270;', quiz: '&#127922;' };
+            
+            for (var i = 0; i < pendingFiles.length; i++) {
+                var file = pendingFiles[i];
+                var reader = new FileReader();
+                
+                reader.onload = (function(f, idx) {
+                    return function(e) {
+                        var newId = resources.length > 0 ? Math.max.apply(null, resources.map(function(r) { return r.id; })) + 1 : 1;
+                        var newResource = {
+                            id: newId + idx,
+                            title: f.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+                            category: category,
+                            subject: subject,
+                            desc: desc || 'Uploaded file',
+                            author: profile.name,
+                            country: profile.country || 'Global',
+                            date: new Date().toISOString().split('T')[0],
+                            icon: icons[category] || '&#128206;',
+                            rating: 0,
+                            ratingCount: 0,
+                            downloads: 0,
+                            fileName: f.name,
+                            fileSize: f.size,
+                            fileData: e.target.result,
+                            hasFile: true
+                        };
+                        
+                        resources.unshift(newResource);
+                        saveData(SK.resources, resources);
+                        addNotification('New resource shared: ' + newResource.title, 'upload');
+                        
+                        if (idx === pendingFiles.length - 1) {
+                            // Last file processed
+                            document.getElementById('uploadDesc').value = '';
+                            pendingFiles = [];
+                            updateFileList();
+                            updateSubmitBtn();
+                            renderResources();
+                            switchTab('resources');
+                            showToast(pendingFiles.length + ' resource(s) shared!', 'success');
+                        }
+                    };
+                })(file, i);
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ============================================
+        // MOBILE APP (PWA)
+        // ============================================
+        var deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').style.display = 'block';
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function(choiceResult) {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('App installed! Check your home screen.', 'success');
+                    }
+                    deferredPrompt = null;
+                    document.getElementById('installBanner').style.display = 'none';
+                });
+            } else {
+                showToast('To install: Open browser menu → "Add to Home Screen"', 'info');
+            }
+        }
+
+        window.addEventListener('appinstalled', function() {
+            document.getElementById('installBanner').style.display = 'none';
+            showToast('MedShare installed successfully!', 'success');
+        });
+
+        // ============================================
+        // CLEAR DATA
+        // ============================================
+        function clearAllData() {
+            if (confirm('Delete ALL data? This cannot be undone!')) {
+                Object.values(SK).forEach(function(key) {
+                    localStorage.removeItem(key);
+                });
+                location.reload();
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            updateProfileUI();
+            updateNotificationBadge();
+            renderResources();
+            renderChat();
+            document.getElementById('totalDownloads').textContent = totalDownloads;
+            document.getElementById('totalStudents').textContent = '1,' + (247 + resources.length);
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        };
+
+        // Auto-check for new resources (simulated)
+        setInterval(function() {
+            var rand = Math.random();
+            if (rand < 0.1) {
+                updateNotificationBadge();
+            }
+        }, 60000);
+
+        init();
+        console.log('Global MedShare v2.0 initialized');
+        console.log('Features: Profiles | Ratings | Downloads | Dark Mode | Notifications | PWA');
+    </script>
+</body>
+</html>
